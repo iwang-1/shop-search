@@ -2,12 +2,16 @@ name: ci
 on: [push, pull_request]
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install fastapi uvicorn httpx pytest
-      - run: python -m pytest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # the browser tests start ../.venv/bin/uvicorn, so install into .venv as the README does
+      - run: python -m venv .venv && .venv/bin/pip install fastapi uvicorn httpx pytest
+      - run: .venv/bin/python -m pytest
       - run: cd web && npm ci && npx playwright install --with-deps chromium && npx playwright test
